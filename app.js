@@ -617,26 +617,29 @@ window.syncWithSheet = async () => {
             return parseFloat(str.replace(/[¥, ]/g, '')) || 0;
         }
 
-        const categoryMap = {
-            'NOURRITURE': 'nourriture',
-            'CUISINE': 'cuisine',
-            'SALLE DE BAIN / TOILETTE': 'salle-de-bain',
-            'MAISON': 'maison'
-        };
-
         rows.forEach(row => {
-            const cols = row.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-            if (cols[1] && categoryMap[cols[1].toUpperCase()]) {
-                currentCategory = categoryMap[cols[1].toUpperCase()];
-                return;
-            }
-            const firstCol = cols[0] ? cols[0].toUpperCase() : '';
+            // Robust CSV line parsing (handles simple cases and trimmed whitespace)
+            const cols = row.split(',').map(c => c.trim().replace(/^"|"$/g, '').trim());
+            if (cols.length < 2) return;
+
+            const firstCol = cols[0].toUpperCase();
+            const secondCol = cols[1].toUpperCase();
+
+            // Detect category changes
+            if (secondCol.includes('NOURRITURE')) currentCategory = 'nourriture';
+            else if (secondCol.includes('CUISINE')) currentCategory = 'cuisine';
+            else if (secondCol.includes('SALLE DE BAIN')) currentCategory = 'salle-de-bain';
+            else if (secondCol.includes('MAISON')) currentCategory = 'maison';
+
+            // Only process rows that are products (TRUE/FALSE in first column)
             if (firstCol === 'FALSE' || firstCol === 'TRUE') {
                 const name = cols[1];
                 if (!name) return;
+
                 const pid = 'p' + productCounter++;
                 const unitMatch = name.match(/\(([^)]+)\)/);
-                const unit = unitMatch ? unitMatch[1] : (currentCategory === 'nourriture' ? 'pce' : 'pce');
+                const unit = unitMatch ? unitMatch[1] : (currentCategory === 'nourriture' ? 'g' : (currentCategory === 'cuisine' ? 'ml' : 'pce'));
+
                 products.push({ id: pid, name, category: currentCategory, unit, order: products.length });
                 [0, 1, 2, 3, 4, 5, 6].forEach(storeIndex => {
                     const sid = (storeIndex + 1).toString();

@@ -619,8 +619,8 @@ window.syncWithSheet = async () => {
 
         const categoryMap = {
             'NOURRITURE': 'nourriture',
-            'CUISINNE': 'cuisine',
-            'SALLE DE BAIN / TOILETTE': 'salle_de_bain',
+            'CUISINE': 'cuisine',
+            'SALLE DE BAIN / TOILETTE': 'salle-de-bain',
             'MAISON': 'maison'
         };
 
